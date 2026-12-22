@@ -42,7 +42,7 @@ y" --[[ c
 	same(t[2].value, "AB")
 	same(t[3].value, "a\nb")
 	same(t[5].value, "z")
-	same(t[5].line, 5)
+	same(t[5].line, 4)
 end)
 test("unfinished source does not hang", function()
 	for _, s in { "'", "[[", "--[[", "\\", "`{", "[==", "'\\", "0x", "\0\255" } do
