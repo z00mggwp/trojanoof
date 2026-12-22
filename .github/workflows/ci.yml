@@ -1,0 +1,41 @@
+name: CI
+on:
+  push: { branches: [main], tags: ["v*"] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { LUNE: 0.11.2, GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lune
+        run: |
+          mkdir -p "$RUNNER_TEMP/lune" && cd "$RUNNER_TEMP/lune"
+          gh release download "v$LUNE" -R lune-org/lune -p "lune-$LUNE-${{ runner.os == 'Windows' && 'windows' || 'linux' }}-x86_64.zip" -O lune.zip
+          unzip -q lune.zip && chmod +x lune* && echo "$RUNNER_TEMP/lune" >> "$GITHUB_PATH"
+      - run: lune run build
+      - run: lune run tests/run
+      - name: Picture
+        if: runner.os == 'Linux'
+        run: |
+          pip install -q pillow
+          python tests/draw.py /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with: { name: dist, path: dist }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd dist && sha256sum ModelSniff.lua sniff.luau > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" ModelSniff.lua sniff.luau SHA256SUMS --title "$GITHUB_REF_NAME" --notes "$(awk '/^## /{n++} n==1 && !/^## /' ../CHANGELOG.md)"
