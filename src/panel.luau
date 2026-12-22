@@ -125,7 +125,7 @@ local function build(parent: any, dark: boolean, watching: boolean, hook: (any, 
 		end
 		local looked = `Looked at {plural(count, "script", "scripts")} in {what}.`
 		if danger > 0 then
-			say(`{plural(danger, "script is", "scripts are")} dangerous`, `{looked} Move them to quarantine: they stop, and you can still look at them.`, c.danger)
+			say(`{plural(danger, "script is", "scripts are")} dangerous`, `{looked} {if danger == 1 then "Quarantine stops it, and you can still read it." else "Quarantine stops them, and you can still read them."}`, c.danger)
 		elseif #results > 0 then
 			say(`{plural(#results, "script", "scripts")} to look at`, `{looked} Nothing that is surely bad, but read these.`, c.accent)
 			if not dark then

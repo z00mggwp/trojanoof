@@ -7,7 +7,7 @@ local panel = require("./panel")
 local Selection = game:GetService("Selection")
 local ServerStorage = game:GetService("ServerStorage")
 local History = game:GetService("ChangeHistoryService")
-local Editor = game:GetService("ScriptEditorService")
+local RunService = game:GetService("RunService")
 
 local PLACES = {
 	"Workspace", "ReplicatedFirst", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "StarterGui", "StarterPack",
@@ -150,7 +150,7 @@ end)
 local fresh: { any } = {}
 local waiting = false
 game:GetService("Workspace").DescendantAdded:Connect(function(object)
-	if not watching or not walk.isScript(object) then
+	if not watching or not RunService:IsEdit() or not walk.isScript(object) then
 		return
 	end
 	table.insert(fresh, object)

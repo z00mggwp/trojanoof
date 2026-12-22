@@ -205,7 +205,7 @@ local function studio(light: boolean)
 			TryBeginRecording = function() return "id" end,
 			FinishRecording = function() state.records += 1 end,
 		},
-		ScriptEditorService = {},
+		RunService = { IsEdit = function() return not state.playing end },
 	}
 	local fakeGame = { GetService = function(_, name) return services[name] or place:GetService(name) end }
 	local button = { SetActive = function() end, Click = signal("Click") }
@@ -289,9 +289,13 @@ test("plugin: speaks up when a bad model is inserted", function()
 	s.later()
 	same(s.title(), "1 script is dangerous")
 	same(s.window.Enabled, true)
+	s.later = nil
+	s.playing = true
+	s.signals.Added(s.car:FindFirstChild("Weld"):FindFirstChild("Weld"))
+	same(s.later, nil, "while the game runs:")
+	s.playing = false
 	s.click("Watch")
 	same(s.settings.watching, false)
-	s.later = nil
 	s.signals.Added(s.car:FindFirstChild("Weld"):FindFirstChild("Weld"))
 	same(s.later, nil)
 end)
