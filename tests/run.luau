@@ -154,7 +154,7 @@ test("the command line", function()
 	fs.writeFile("dist/test/car.rbxmx", roblox.serializeModel({ car }, true))
 	fs.writeFile("dist/test/good.luau", "print('hello')")
 	local function run(...: string)
-		local r = process.exec("lune", { "run", "dist/sniff.luau", "--", ... })
+		local r = process.exec("lune", { "run", "dist/oof.luau", "--", ... })
 		return r.code, r.stdout .. r.stderr
 	end
 	local code, text = run("dist/test/game.rbxl")
@@ -177,6 +177,8 @@ for _, class in { "TextButton" } do
 		return { Connect = function(_, f) clicks[object] = f end }
 	end)
 end
+local added: any
+roblox.implementProperty("Workspace", "DescendantAdded", function() return added end)
 local function studio(light: boolean)
 	local place, car = sample()
 	local state: any = { place = place, car = car, selected = {}, settings = {}, opened = nil, records = 0, signals = {} }
@@ -196,7 +198,7 @@ local function studio(light: boolean)
 			if k == "Enabled" then widget.Enabled = v end
 		end,
 	})
-	roblox.implementProperty("Workspace", "DescendantAdded", function() return signal("Added") end)
+	added = signal("Added")
 	local services: any = {
 		Selection = { Get = function() return state.selected end, Set = function(_, l) state.selected = l end },
 		ChangeHistoryService = {
@@ -223,22 +225,23 @@ local function studio(light: boolean)
 		},
 	}
 	-- Parent has to be a real object, so the bundle gets the real one there
-	local source = fs.readFile("dist/ModelSniff.lua")
+	local source = fs.readFile("dist/TrojanOof.lua")
 	source = string.gsub(source, "panel%.build%(window,", "panel.build(realWindow,")
 	env.realWindow = widget
-	luau.load(luau.compile(source), { debugName = "ModelSniff", environment = env })()
+	luau.load(luau.compile(source), { debugName = "TrojanOof", environment = env })()
 	function state.click(name: string, which: number?)
-		local n = 0
+		local all = {}
 		for _, o in widget:GetDescendants() do
 			if o.Name == name and o.ClassName == "TextButton" then
-				n += 1
-				if n == (which or 1) then
-					clicks[o]()
-					return
-				end
+				table.insert(all, o)
 			end
 		end
-		error(`no button {name}`)
+		-- In the order in which they are on the screen
+		table.sort(all, function(a, b)
+			local x, y = a.Parent.Parent, b.Parent.Parent
+			return (if x:IsA("Frame") then x.LayoutOrder else 0) < (if y:IsA("Frame") then y.LayoutOrder else 0)
+		end)
+		clicks[assert(all[which or 1], `no button {name}`)]()
 	end
 	function state.title(): string
 		return widget:FindFirstChild("Title", true).Text
@@ -260,7 +263,7 @@ test("plugin: scan, open, quarantine", function()
 	same(s.opened[2], 2)
 	local bad = s.opened[1]
 	s.click("Quarantine")
-	same(bad.Parent.Name, "ModelSniff quarantine")
+	same(bad.Parent.Name, "TrojanOof quarantine")
 	same(bad.Disabled, true)
 	same(bad:GetAttribute("CameFrom"), "Workspace.Sports Car.Weld.Weld")
 	same(s.records, 1)
@@ -334,9 +337,9 @@ test("the window is written down for the picture", function()
 	local out = {}
 	for i, light in { false, true } do
 		local s = studio(light)
-		out[2 * i - 1] = dump(s.window:FindFirstChild("ModelSniff"))
+		out[2 * i - 1] = dump(s.window:FindFirstChild("TrojanOof"))
 		s.click("Game")
-		out[2 * i] = dump(s.window:FindFirstChild("ModelSniff"))
+		out[2 * i] = dump(s.window:FindFirstChild("TrojanOof"))
 	end
 	fs.writeFile("dist/window.json", serde.encode("json", out))
 end)

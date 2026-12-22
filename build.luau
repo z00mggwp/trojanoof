@@ -1,11 +1,11 @@
 -- Puts the files of src together: lune run build
--- dist/ModelSniff.lua is the plugin, dist/sniff.luau the command line.
+-- dist/TrojanOof.lua is the plugin, dist/oof.luau the command line.
 local fs = require("@lune/fs")
 
 local function bundle(main: string, modules: { string }): string
 	local out = {
-		"-- Model Sniff: finds backdoors and viruses in Roblox models.",
-		"-- https://github.com/z00mggwp/modelsniff, MIT license. Put together from the files in src, nothing is minified.",
+		"-- Trojan Oof: finds backdoors and viruses in Roblox models.",
+		"-- https://github.com/z00mggwp/trojanoof, MIT license. Put together from the files in src, nothing is minified.",
 		"local parts, loaded = {}, {}",
 		"local function part(name)",
 		"\tif loaded[name] == nil then loaded[name] = parts[name]() end",
@@ -35,6 +35,6 @@ end
 if not fs.isDir("dist") then
 	fs.writeDir("dist")
 end
-fs.writeFile("dist/ModelSniff.lua", bundle("src/plugin.luau", { "lexer", "rules", "walk", "panel" }))
-fs.writeFile("dist/sniff.luau", bundle("src/cli.luau", { "lexer", "rules", "walk" }))
-print("wrote dist/ModelSniff.lua and dist/sniff.luau")
+fs.writeFile("dist/TrojanOof.lua", bundle("src/plugin.luau", { "lexer", "rules", "walk", "panel" }))
+fs.writeFile("dist/oof.luau", bundle("src/cli.luau", { "lexer", "rules", "walk" }))
+print("wrote dist/TrojanOof.lua and dist/oof.luau")

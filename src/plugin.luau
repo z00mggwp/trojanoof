@@ -13,13 +13,13 @@ local PLACES = {
 	"Workspace", "ReplicatedFirst", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "StarterGui", "StarterPack",
 	"StarterPlayer", "Lighting", "SoundService", "Teams", "MaterialService", "TextChatService",
 }
-local QUARANTINE = "ModelSniff quarantine"
+local QUARANTINE = "TrojanOof quarantine"
 
-local toolbar = plugin:CreateToolbar("Model Sniff")
-local open = toolbar:CreateButton("ModelSniffOpen", "Finds backdoors and viruses in models from the Toolbox", "rbxasset://textures/ui/InspectMenu/ico_inspect.png", "Model Sniff")
+local toolbar = plugin:CreateToolbar("Trojan Oof")
+local open = toolbar:CreateButton("TrojanOofOpen", "Finds backdoors and viruses in models from the Toolbox", "rbxasset://textures/ui/InspectMenu/ico_inspect.png", "Trojan Oof")
 open.ClickableWhenViewportHidden = true
-local window = plugin:CreateDockWidgetPluginGuiAsync("ModelSniff", DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, false, false, 380, 560, 280, 240))
-window.Title = "Model Sniff"
+local window = plugin:CreateDockWidgetPluginGuiAsync("TrojanOof", DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, false, false, 380, 560, 280, 240))
+window.Title = "Trojan Oof"
 
 local watching = plugin:GetSetting("watching") ~= false
 local view: any
@@ -41,10 +41,10 @@ local function scan(roots: { any }, what: string)
 	end
 	busy = true
 	view.clear()
-	view.say("Sniffing...", `Looking at the scripts in {what}.`)
+	view.say("Looking...", `Looking at the scripts in {what}.`)
 	task.wait()
 	local ok, results, count = pcall(walk.walk, roots, read, function(n)
-		view.say("Sniffing...", `{n} scripts so far.`)
+		view.say("Looking...", `{n} scripts so far.`)
 		task.wait()
 	end)
 	busy = false
@@ -91,7 +91,7 @@ local actions = {
 		plugin:OpenScript(result.script, line)
 	end,
 	quarantine = function(result)
-		local record = History:TryBeginRecording("ModelSniff quarantine", "Quarantine a script")
+		local record = History:TryBeginRecording("TrojanOof quarantine", "Quarantine a script")
 		local ok, problem = pcall(function()
 			local folder = ServerStorage:FindFirstChild(QUARANTINE)
 			if not folder then

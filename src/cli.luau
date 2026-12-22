@@ -1,5 +1,5 @@
 --!strict
--- lune run sniff game.rbxl model.rbxm src/
+-- lune run oof game.rbxl model.rbxm src/
 -- Ends with 1 when something dangerous was found, so it can guard a repository.
 
 local fs = require("@lune/fs")
@@ -58,11 +58,17 @@ local function open(path: string)
 	end
 end
 
-if #process.args == 0 then
-	print("Give it a place, a model or a folder with scripts: sniff game.rbxl")
+local paths = {}
+for _, a in process.args do
+	if a ~= "--" then
+		table.insert(paths, a)
+	end
+end
+if #paths == 0 then
+	print("Give it a place, a model or a folder with scripts: lune run oof game.rbxl")
 	process.exit(2)
 end
-for _, path in process.args do
+for _, path in paths do
 	if not fs.isFile(path) and not fs.isDir(path) then
 		print(`There is no {path}`)
 		process.exit(2)

@@ -99,7 +99,7 @@ local function build(parent: any, dark: boolean, watching: boolean, hook: (any, 
 		Name = "Results", BackgroundTransparency = 1, LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
 	}, { list(0) })
 	local root = new("ScrollingFrame", {
-		Name = "ModelSniff", BackgroundColor3 = c.back, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, 0), CanvasSize = UDim2.new(0, 0, 0, 0),
+		Name = "TrojanOof", BackgroundColor3 = c.back, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, 0), CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollingDirection = Enum.ScrollingDirection.Y,
 	}, { list(0), head, body })
 	root.Parent = parent
