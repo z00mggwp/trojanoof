@@ -1,3 +1,5 @@
+> **Note:** This project is no longer actively developed. The code and releases stay available.
+
 # Trojan Oof
 
 **Is there a backdoor in that free model?**
